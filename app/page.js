@@ -8,24 +8,43 @@ const initialInfo = {
   lastName: "",
   gmail: "",
   phone: "",
-  age: "",
+  age: 0,
   city: "",
   goal: "",
 };
-
+const validate = (step, personalInfo) => {
+  const error = {};
+  if (step === 1) {
+    if (!personalInfo.firstName.trim()) error.firstName = "neree zuv bich";
+    if (!personalInfo.gmail.includes("@")) error.gmail = "gmaile zuv bich";
+    if (personalInfo.phone.length !== 8) error.phone = "utas 8 orontoishde";
+  }
+  if (step == 2) {
+    if (Number(personalInfo.age) === 0) error.age = "nasaa oruul";
+    if (!personalInfo.city.trim()) error.city = "amidardag gazra bic";
+  }
+  return error;
+};
 export default function Home() {
   const [personalInfo, setPersonalInfo] = useState(initialInfo);
   const [step, setStep] = useState(1);
+  const [error, setError] = useState({});
 
   const handleOnChange = (event) => {
     const { value, name } = event.target;
 
     const newInfo = { ...personalInfo, [name]: value };
 
+    setError({ ...error, [name]: "" });
     setPersonalInfo(newInfo);
   };
 
   const handleNext = () => {
+    const newErrors = validate(step, personalInfo);
+    setError(newErrors);
+    console.log(newErrors);
+
+    if (Object.keys(newErrors).length > 0) return;
     setStep((prev) => prev + 1);
   };
 
@@ -84,11 +103,19 @@ export default function Home() {
         {step !== 4 && (
           <form className="w-full">
             {step === 1 && (
-              <StepOne step={step} handleOnChange={handleOnChange} />
+              <StepOne
+                error={error}
+                step={step}
+                handleOnChange={handleOnChange}
+              />
             )}
 
             {step === 2 && (
-              <StepTwo step={step} handleOnChange={handleOnChange} />
+              <StepTwo
+                error={error}
+                step={step}
+                handleOnChange={handleOnChange}
+              />
             )}
 
             {step === 3 && (
